@@ -66,49 +66,49 @@
             justify-content: space-between;
             align-items: center;
             gap: 8px;
+            flex-wrap: wrap;
         }
 
         .header-card {
             grid-column: span 2;
-            flex-direction: row;
-            justify-content: space-between;
+            display: grid;
+            grid-template-columns: auto auto 1fr auto;
             align-items: center;
-            padding: 14px 24px;
-            gap: 16px;
-            flex-wrap: wrap;
+            padding: 14px 20px;
+            gap: 18px;
         }
 
         .time {
-            font-size: clamp(2.2rem, 4vw, 3.2rem);
+            font-size: clamp(2rem, 3.5vw, 3rem);
             font-weight: 700;
-            letter-spacing: 2px;
+            letter-spacing: 1.5px;
             line-height: 1;
             font-variant-numeric: tabular-nums;
         }
 
         .date {
-            font-size: 0.95rem;
+            font-size: 0.88rem;
             color: var(--text-sub);
-            margin-top: 6px;
+            margin-top: 4px;
             text-transform: capitalize;
         }
 
         .district-alert-box {
             display: flex;
             align-items: center;
-            gap: 14px;
-            padding: 10px 18px;
+            gap: 12px;
+            padding: 8px 14px;
             border-radius: 12px;
             background: rgba(15, 23, 42, 0.65);
             border: 1px solid var(--card-border);
         }
 
         .alert-status-dot {
-            width: 16px;
-            height: 16px;
+            width: 14px;
+            height: 14px;
             border-radius: 50%;
             background-color: var(--accent-green);
-            box-shadow: 0 0 12px var(--accent-green);
+            box-shadow: 0 0 10px var(--accent-green);
             flex-shrink: 0;
         }
 
@@ -128,14 +128,66 @@
             50% { transform: scale(1.15); opacity: 0.55; }
         }
 
+        /* Блок радіостанцій */
+        .radio-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 14px;
+            border-radius: 12px;
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px solid var(--card-border);
+        }
+
+        .radio-btn {
+            background: var(--accent-blue);
+            color: #fff;
+            border: none;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: transform 0.1s ease, background 0.2s ease;
+        }
+
+        .radio-btn:active {
+            transform: scale(0.92);
+        }
+
+        .radio-btn.playing {
+            background: var(--accent-red);
+        }
+
+        .radio-select {
+            background: #1e293b;
+            color: var(--text-main);
+            border: 1px solid var(--card-border);
+            padding: 5px 8px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            outline: none;
+            max-width: 150px;
+        }
+
+        .radio-vol {
+            width: 60px;
+            accent-color: var(--accent-blue);
+            cursor: pointer;
+        }
+
         .weather-info {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
         }
 
         .weather-temp {
-            font-size: 2rem;
+            font-size: 1.8rem;
             font-weight: 700;
             line-height: 1.1;
             font-variant-numeric: tabular-nums;
@@ -215,7 +267,6 @@
             border-radius: 8px;
         }
 
-        /* Сітка 4x6 (24 години) з розбиттям кожної години на два півгодинні слоти */
         .hours-grid {
             flex: 1;
             min-height: 0;
@@ -246,21 +297,10 @@
             transition: background 0.2s ease;
         }
 
-        .half-slot.state-on {
-            background: #16a34a;
-        }
-
-        .half-slot.state-maybe {
-            background: #eab308;
-        }
-
-        .half-slot.state-off {
-            background: #ef4444;
-        }
-
-        .half-slot.current-half {
-            box-shadow: inset 0 0 0 2.5px #ffffff;
-        }
+        .half-slot.state-on { background: #16a34a; }
+        .half-slot.state-maybe { background: #eab308; }
+        .half-slot.state-off { background: #ef4444; }
+        .half-slot.current-half { box-shadow: inset 0 0 0 2.5px #ffffff; }
 
         .hour-tile.current-hour {
             border-color: #ffffff;
@@ -356,9 +396,7 @@
             user-select: none;
         }
 
-        #touch-lock-overlay.active {
-            display: flex;
-        }
+        #touch-lock-overlay.active { display: flex; }
 
         .unlock-btn {
             background: rgba(15, 23, 42, 0.92);
@@ -368,28 +406,20 @@
             border-radius: 10px;
             font-size: 0.82rem;
             cursor: pointer;
-            user-select: none;
-            -webkit-user-select: none;
         }
 
         @media (max-width: 900px) {
-            body {
-                overflow: auto;
-            }
-
+            body { overflow: auto; }
             #app-container {
                 grid-template-columns: 1fr;
                 grid-template-rows: auto 360px auto;
                 height: auto;
             }
-
             .header-card {
+                grid-template-columns: 1fr 1fr;
                 grid-column: span 1;
             }
-
-            .hours-grid {
-                min-height: 460px;
-            }
+            .hours-grid { min-height: 460px; }
         }
     </style>
 </head>
@@ -413,20 +443,36 @@
                 <div class="date" id="date">—</div>
             </div>
 
+            <!-- Блок тривоги -->
             <div class="district-alert-box">
                 <div id="alert-dot" class="alert-status-dot unknown"></div>
                 <div>
-                    <div style="font-size: 0.78rem; color: var(--text-sub);">Тернопільський район</div>
-                    <div id="alert-text" style="font-weight: 700; font-size: 1rem;">Перевірка статусу...</div>
-                    <div id="alert-updated" style="font-size: 0.72rem; color: var(--text-sub);">Оновлення щохвилини</div>
+                    <div style="font-size: 0.72rem; color: var(--text-sub);">Тернопільський район</div>
+                    <div id="alert-text" style="font-weight: 700; font-size: 0.9rem;">Перевірка...</div>
                 </div>
             </div>
 
+            <!-- Онлайн-радіо -->
+            <div class="radio-box">
+                <button class="radio-btn" id="radio-toggle-btn" onclick="toggleRadio()">▶</button>
+                <div style="display: flex; flex-direction: column; gap: 2px;">
+                    <select id="radio-station-select" class="radio-select" onchange="changeRadioStation()">
+                        <option value="https://online.hitfm.ua/Bayraktar_HD">Байрактар</option>
+                        <option value="https://online.hitfm.ua/HitFM_HD">HitFM</option>
+                        <option value="https://online.kissfm.ua/KissFM_HD">KissFM</option>
+                        <option value="https://online.radioroks.ua/RadioROKS_HD">Radio ROKS</option>
+                        <option value="https://stream.nrcu.gov.ua/ur2-mp3-m">Радіо Промінь</option>
+                    </select>
+                    <input type="range" id="radio-volume" class="radio-vol" min="0" max="1" step="0.05" value="0.7" oninput="setRadioVolume(this.value)">
+                </div>
+            </div>
+
+            <!-- Блок погоди -->
             <div class="weather-info">
-                <span id="weather-icon" style="font-size: 2.2rem;">🌤️</span>
+                <span id="weather-icon" style="font-size: 2rem;">🌤️</span>
                 <div>
                     <div class="weather-temp" id="weather-temp">-- °C</div>
-                    <div style="font-size: 0.8rem; color: var(--text-sub);" id="weather-meta">Тернопіль · 15 хв</div>
+                    <div style="font-size: 0.75rem; color: var(--text-sub);" id="weather-meta">Тернопіль</div>
                 </div>
             </div>
         </div>
@@ -438,7 +484,7 @@
                 <span style="font-size: 0.72rem; color: var(--accent-green);">● АВТО 1 ХВ</span>
             </div>
             <div class="map-container">
-                <iframe id="alert-map-iframe" src="https://alerts.in.ua/"></iframe>
+                <iframe id="alert-map-iframe" src="https://alerts.in.ua/" referrerpolicy="no-referrer"></iframe>
             </div>
         </div>
 
@@ -485,103 +531,80 @@
 
             <div class="meta-footer">
                 <span id="gpv-last-sync">Останнє оновлення: —</span>
-                <span>Черга 5.2 · Крок 30 хв · Авто 1 хв</span>
+                <span>Крок 30 хв · Авто 1 хв</span>
             </div>
         </div>
     </div>
 
+    <!-- Аудіоелемент радіо -->
+    <audio id="radio-audio" preload="none"></audio>
+
     <script>
         const WORKER_BASE = 'https://ternopil-proxy.serhiomessi.workers.dev';
-        const FIXED_QUEUE = '5.2';
-
         const CONFIG = {
             weatherUrl: 'https://api.open-meteo.com/v1/forecast?latitude=49.5535&longitude=25.5948&current=temperature_2m,weather_code&timezone=Europe%2FKyiv',
             alertRawUrl: `${WORKER_BASE}/alert`,
             gpvApiUrl: `${WORKER_BASE}/gpv`,
-            gpvFallbackUrls: [],
-            proxies: [],
             weatherIntervalMs: 15 * 60 * 1000,
             oneMinuteMs: 60 * 1000
         };
 
-        function pad2(n) {
-            return String(n).padStart(2, '0');
-        }
+        function pad2(n) { return String(n).padStart(2, '0'); }
 
         function formatTimeHMS(date = new Date()) {
             return `${pad2(date.getHours())}:${pad2(date.getMinutes())}:${pad2(date.getSeconds())}`;
         }
 
-        function looksLikeHtml(text) {
-            const trimmed = String(text || '').trim().toLowerCase();
-            return (
-                trimmed.startsWith('<!doctype html') ||
-                trimmed.startsWith('<html') ||
-                trimmed.includes('<title>toe</title>') ||
-                trimmed.includes('<div id="root">')
-            );
-        }
-
-        function parseStrictJsonText(text) {
-            if (looksLikeHtml(text)) {
-                throw new Error('Received HTML instead of JSON');
-            }
-            const parsed = JSON.parse(text);
-            if (!parsed || typeof parsed !== 'object') {
-                throw new Error('Parsed JSON is not an object');
-            }
-            return parsed;
-        }
-
-        // 1. Годинник та дата (щосекунди)
         const WEEKDAYS_UK = ['неділя', 'понеділок', 'вівторок', 'середа', 'четвер', 'п’ятниця', 'субота'];
-        const MONTHS_UK = [
-            'січня', 'лютого', 'березня', 'квітня', 'травня', 'червня',
-            'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'
-        ];
+        const MONTHS_UK = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
 
         function updateClock() {
-            try {
-                const now = new Date();
-                const clockEl = document.getElementById('clock');
-                const dateEl = document.getElementById('date');
-                if (clockEl) clockEl.textContent = formatTimeHMS(now);
-                if (dateEl) {
-                    dateEl.textContent = `${WEEKDAYS_UK[now.getDay()]}, ${now.getDate()} ${MONTHS_UK[now.getMonth()]} ${now.getFullYear()}`;
-                }
-            } catch (e) {
-                console.warn('Clock error:', e);
+            const now = new Date();
+            const clockEl = document.getElementById('clock');
+            const dateEl = document.getElementById('date');
+            if (clockEl) clockEl.textContent = formatTimeHMS(now);
+            if (dateEl) {
+                dateEl.textContent = `${WEEKDAYS_UK[now.getDay()]}, ${now.getDate()} ${MONTHS_UK[now.getMonth()]}`;
             }
         }
         updateClock();
         setInterval(updateClock, 1000);
 
-        async function fetchJsonWithFallback(directUrl) {
-            try {
-                const directRes = await fetch(directUrl, { cache: 'no-store' });
-                if (directRes.ok) {
-                    const text = await directRes.text();
-                    return parseStrictJsonText(text);
-                }
-            } catch (_) {
-                // Спробуємо через проксі, якщо задані
-            }
+        // --- Радіоплеєр ---
+        const audioEl = document.getElementById('radio-audio');
+        const radioBtn = document.getElementById('radio-toggle-btn');
+        const radioSelect = document.getElementById('radio-station-select');
+        let isRadioPlaying = false;
 
-            for (const makeProxy of CONFIG.proxies) {
-                try {
-                    const proxyRes = await fetch(makeProxy(directUrl), { cache: 'no-store' });
-                    if (!proxyRes.ok) continue;
-                    const text = await proxyRes.text();
-                    return parseStrictJsonText(text);
-                } catch (_) {
-                    // Наступний проксі
-                }
+        function toggleRadio() {
+            if (isRadioPlaying) {
+                audioEl.pause();
+                audioEl.src = '';
+                isRadioPlaying = false;
+                radioBtn.textContent = '▶';
+                radioBtn.classList.remove('playing');
+            } else {
+                audioEl.src = radioSelect.value;
+                audioEl.play().then(() => {
+                    isRadioPlaying = true;
+                    radioBtn.textContent = '⏹';
+                    radioBtn.classList.add('playing');
+                }).catch(err => console.warn('Radio play error:', err));
             }
-
-            throw new Error(`Failed to fetch valid JSON: ${directUrl}`);
         }
 
-        // 2. Погода для Тернополя (кожні 15 хв)
+        function changeRadioStation() {
+            if (isRadioPlaying) {
+                audioEl.src = radioSelect.value;
+                audioEl.play();
+            }
+        }
+
+        function setRadioVolume(val) {
+            audioEl.volume = parseFloat(val);
+        }
+
+        // --- Погода ---
         function getWeatherIcon(code) {
             if (code === 0) return '☀️';
             if (code >= 1 && code <= 3) return '⛅';
@@ -592,212 +615,61 @@
             return '🌤️';
         }
 
-        function renderWeather(temp, code) {
-            const tempEl = document.getElementById('weather-temp');
-            const iconEl = document.getElementById('weather-icon');
-            if (tempEl && typeof temp === 'number' && !Number.isNaN(temp)) {
-                tempEl.textContent = `${temp > 0 ? `+${temp}` : temp} °C`;
-            }
-            if (iconEl) {
-                iconEl.textContent = getWeatherIcon(code);
-            }
-        }
-
         async function fetchWeather() {
             try {
-                const data = await fetchJsonWithFallback(CONFIG.weatherUrl);
+                const res = await fetch(CONFIG.weatherUrl);
+                const data = await res.json();
                 const temp = Math.round(data?.current?.temperature_2m);
                 const code = data?.current?.weather_code;
-                if (Number.isNaN(temp)) throw new Error('Invalid temperature');
-
-                renderWeather(temp, code);
-                localStorage.setItem('cached_weather', JSON.stringify({ temp, code, ts: Date.now() }));
-            } catch (err) {
-                console.warn('Weather fetch error:', err);
-                const cached = JSON.parse(localStorage.getItem('cached_weather') || 'null');
-                if (cached) {
-                    renderWeather(cached.temp, cached.code);
-                }
+                document.getElementById('weather-temp').textContent = `${temp > 0 ? `+${temp}` : temp} °C`;
+                document.getElementById('weather-icon').textContent = getWeatherIcon(code);
+            } catch (e) {
+                console.warn('Weather error:', e);
             }
         }
         fetchWeather();
         setInterval(fetchWeather, CONFIG.weatherIntervalMs);
 
-        // 3. Статус тривоги по Тернопільському району (щохвилини)
-        function parseAlertRawObject(payload) {
-            if (!payload || typeof payload !== 'object') return null;
-
-            if (typeof payload.raw === 'string') {
-                try {
-                    return JSON.parse(payload.raw);
-                } catch (_) {
-                    return null;
-                }
-            }
-
-            if (payload.raw && typeof payload.raw === 'object') {
-                return payload.raw;
-            }
-
-            return payload.states || payload;
-        }
-
-        function extractTernopilAlertState(payload) {
-            const map = parseAlertRawObject(payload);
-            if (!map || typeof map !== 'object') return null;
-
-            const candidateKeys = [
-                'Тернопільський район',
-                'Тернопільська область'
-            ];
-
-            for (const key of candidateKeys) {
-                const entry = map[key];
-                if (typeof entry === 'boolean') return entry;
-                if (entry && typeof entry === 'object') {
-                    if (typeof entry.enabled === 'boolean') return entry.enabled;
-                    if (typeof entry.alert === 'boolean') return entry.alert;
-                    if (typeof entry.active === 'boolean') return entry.active;
-                }
-            }
-
-            const list = Array.isArray(map) ? map : (Array.isArray(map.districts) ? map.districts : null);
-            if (list) {
-                const districtMatch = list.find(item =>
-                    String(item?.name || item?.name_uk || '').toLowerCase().includes('тернопільський район')
-                );
-                if (districtMatch) {
-                    return Boolean(districtMatch.enabled ?? districtMatch.alert ?? districtMatch.active ?? districtMatch.is_alert);
-                }
-
-                const regionMatch = list.find(item =>
-                    String(item?.name || item?.name_uk || '').toLowerCase().includes('тернопільська область')
-                );
-                if (regionMatch) {
-                    return Boolean(regionMatch.enabled ?? regionMatch.alert ?? regionMatch.active ?? regionMatch.is_alert);
-                }
-            }
-
-            return null;
-        }
-
-        function renderAlertBadge(isAlert, note = '') {
+        // --- Статус тривог ---
+        async function checkDistrictAlert() {
             const dot = document.getElementById('alert-dot');
             const text = document.getElementById('alert-text');
-            const updated = document.getElementById('alert-updated');
-            const nowStr = formatTimeHMS();
-
-            dot.classList.remove('active', 'unknown');
-            if (isAlert === true) {
-                dot.classList.add('active');
-                text.textContent = 'ТРИВОГА В РАЙОНІ!';
-                text.style.color = '#fca5a5';
-            } else if (isAlert === false) {
-                text.textContent = 'Тривоги немає';
-                text.style.color = '#86efac';
-            } else {
-                dot.classList.add('unknown');
-                text.textContent = 'Немає доступу до статусу';
-                text.style.color = '#fde047';
-            }
-
-            updated.textContent = `Оновлено: ${nowStr}${note ? ` · ${note}` : ''}`;
-        }
-
-        async function checkDistrictAlert() {
             try {
-                const data = await fetchJsonWithFallback(CONFIG.alertRawUrl);
-                const isAlert = extractTernopilAlertState(data);
-                if (isAlert !== null) {
-                    localStorage.setItem('cached_alert_state', JSON.stringify({ isAlert, ts: Date.now() }));
-                    renderAlertBadge(isAlert);
-                    return;
+                const res = await fetch(CONFIG.alertRawUrl);
+                const data = await res.json();
+                const isAlert = data['Тернопільський район'] ?? data['Тернопільська область'] ?? false;
+                
+                dot.classList.remove('active', 'unknown');
+                if (isAlert) {
+                    dot.classList.add('active');
+                    text.textContent = 'ТРИВОГА!';
+                    text.style.color = '#fca5a5';
+                } else {
+                    text.textContent = 'Немає тривоги';
+                    text.style.color = '#86efac';
                 }
-            } catch (err) {
-                console.warn('Alert status error:', err);
-            }
-
-            const cached = JSON.parse(localStorage.getItem('cached_alert_state') || 'null');
-            if (cached && typeof cached.isAlert === 'boolean') {
-                renderAlertBadge(cached.isAlert, 'кеш');
-            } else {
-                renderAlertBadge(null, 'помилка запиту');
+            } catch (e) {
+                dot.classList.add('unknown');
+                text.textContent = 'Немає даних';
             }
         }
-
-        function refreshMapSoftly() {
-            const iframe = document.getElementById('alert-map-iframe');
-            try {
-                iframe.contentWindow?.location?.reload();
-            } catch (_) {
-                // Кросс-доменний iframe
-            }
-        }
-
         checkDistrictAlert();
-        setInterval(() => {
-            checkDistrictAlert();
-            refreshMapSoftly();
-        }, CONFIG.oneMinuteMs);
+        setInterval(checkDistrictAlert, CONFIG.oneMinuteMs);
 
-        // 4. Графік відключень світла (TOE API, черга 5.2) — оновлення щохвилини
+        // --- Графік відключень (TOE) ---
         let gpvRecord = null;
-        let gpvEmptySchedule = false;
-        let selectedQueue = FIXED_QUEUE;
-        const queueSelectEl = document.getElementById('queue-select');
-        if (queueSelectEl) {
-            queueSelectEl.value = FIXED_QUEUE;
-        }
-
-        function formatGraphDate(isoDate) {
-            const parsed = isoDate ? new Date(isoDate) : new Date();
-            if (Number.isNaN(parsed.getTime())) {
-                return `Дата графіка: ${isoDate || '—'}`;
-            }
-            return `Дата графіка: ${pad2(parsed.getDate())}.${pad2(parsed.getMonth() + 1)}.${parsed.getFullYear()}`;
-        }
+        let selectedQueue = document.getElementById('queue-select').value;
 
         function getCurrentSlotIndex() {
             const now = new Date();
             return now.getHours() * 2 + (now.getMinutes() >= 30 ? 1 : 0);
         }
 
-        function parseGpvResponse(json) {
-            if (!json || typeof json !== 'object') {
-                return { status: 'invalid', record: null };
-            }
-
-            if (Array.isArray(json?.['hydra:member'])) {
-                if (json['hydra:member'][0]?.dataJson) {
-                    return { status: 'ok', record: json['hydra:member'][0] };
-                }
-                if (json['hydra:member'].length === 0) {
-                    return {
-                        status: 'empty',
-                        record: {
-                            dateGraph: new Date().toISOString(),
-                            dataJson: {}
-                        }
-                    };
-                }
-            }
-
-            if (json?.dataJson && typeof json.dataJson === 'object') {
-                return { status: 'ok', record: json };
-            }
-
-            return { status: 'invalid', record: null };
-        }
-
         function classifySlotValue(val) {
             const strVal = String(val ?? '0').trim();
-            if (strVal === '1' || val === 1 || val === true) {
-                return { state: 'off', label: 'Відключення' };
-            }
-            if (strVal === '10' || val === 10) {
-                return { state: 'maybe', label: 'Можливе відключення' };
-            }
-            return { state: 'on', label: 'Світло є' };
+            if (strVal === '1' || val === 1) return { state: 'off', label: 'Відключення' };
+            if (strVal === '10' || val === 10) return { state: 'maybe', label: 'Можливе' };
+            return { state: 'on', label: 'Є світло' };
         }
 
         function renderGpvTimeline() {
@@ -806,12 +678,13 @@
             const summaryEl = document.getElementById('gpv-summary');
 
             gridEl.innerHTML = '';
-            dateLabel.textContent = formatGraphDate(gpvRecord?.dateGraph);
+            
+            if (gpvRecord?.dateGraph) {
+                const d = new Date(gpvRecord.dateGraph);
+                dateLabel.textContent = `Дата: ${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${d.getFullYear()}`;
+            }
 
-            const timesObj =
-                gpvRecord?.dataJson?.[selectedQueue]?.times ||
-                gpvRecord?.dataJson?.[FIXED_QUEUE]?.times ||
-                null;
+            const timesObj = gpvRecord?.dataJson?.[selectedQueue]?.times || null;
             const currentSlot = getCurrentSlotIndex();
             let offSlots = 0;
             let maybeSlots = 0;
@@ -820,7 +693,6 @@
                 const hh = pad2(h);
                 const firstKey = `${hh}:00`;
                 const secondKey = `${hh}:30`;
-
                 const firstSlotIdx = h * 2;
                 const secondSlotIdx = h * 2 + 1;
 
@@ -828,16 +700,13 @@
                 const secondInfo = classifySlotValue(timesObj ? timesObj[secondKey] : '0');
 
                 if (firstInfo.state === 'off') offSlots++;
-                else if (firstInfo.state === 'maybe') maybeSlots++;
-
+                if (firstInfo.state === 'maybe') maybeSlots++;
                 if (secondInfo.state === 'off') offSlots++;
-                else if (secondInfo.state === 'maybe') maybeSlots++;
+                if (secondInfo.state === 'maybe') maybeSlots++;
 
                 const tile = document.createElement('div');
                 tile.className = 'hour-tile';
-                if (currentSlot === firstSlotIdx || currentSlot === secondSlotIdx) {
-                    tile.classList.add('current-hour');
-                }
+                if (currentSlot === firstSlotIdx || currentSlot === secondSlotIdx) tile.classList.add('current-hour');
 
                 const leftHalf = document.createElement('div');
                 leftHalf.className = `half-slot state-${firstInfo.state}`;
@@ -854,7 +723,6 @@
                 content.className = 'hour-tile-content';
                 content.innerHTML = `<span class="bolt-icon">⚡</span><span class="hour-label-text">${hh}:00</span>`;
 
-                tile.title = `${firstKey} — ${firstInfo.label} | ${secondKey} — ${secondInfo.label}`;
                 tile.appendChild(leftHalf);
                 tile.appendChild(rightHalf);
                 tile.appendChild(divider);
@@ -863,9 +731,7 @@
             }
 
             if (offSlots === 0 && maybeSlots === 0) {
-                summaryEl.textContent = gpvEmptySchedule
-                    ? 'Відключень немає (порожній графік)'
-                    : 'Відключень не заплановано';
+                summaryEl.textContent = 'Відключень не заплановано';
                 summaryEl.style.color = '#86efac';
             } else {
                 const parts = [];
@@ -879,53 +745,29 @@
         async function fetchGpvSchedule() {
             const statusEl = document.getElementById('gpv-sync-status');
             const lastSyncEl = document.getElementById('gpv-last-sync');
-            const nowStr = formatTimeHMS();
-            const candidates = [CONFIG.gpvApiUrl, ...(CONFIG.gpvFallbackUrls || [])].filter(Boolean);
-
-            for (const url of candidates) {
-                try {
-                    const json = await fetchJsonWithFallback(url);
-                    const parsed = parseGpvResponse(json);
-                    if (parsed.status === 'invalid') {
-                        throw new Error('Unexpected GPV JSON structure');
-                    }
-
-                    gpvRecord = parsed.record;
-                    gpvEmptySchedule = parsed.status === 'empty';
-                    localStorage.setItem('cached_gpv_record', JSON.stringify({
-                        record: parsed.record,
-                        emptySchedule: gpvEmptySchedule,
-                        ts: Date.now()
-                    }));
-
-                    if (gpvEmptySchedule) {
-                        statusEl.textContent = '● NO OUTAGES';
-                        statusEl.style.color = 'var(--accent-green)';
-                    } else {
-                        statusEl.textContent = '● AUTO SYNC';
-                        statusEl.style.color = 'var(--accent-green)';
-                    }
-                    lastSyncEl.textContent = `Останнє оновлення: ${nowStr}`;
-                    renderGpvTimeline();
-                    return;
-                } catch (err) {
-                    console.warn('GPV endpoint failed:', url, err);
+            try {
+                const res = await fetch(CONFIG.gpvApiUrl);
+                const json = await res.json();
+                
+                if (json?.['hydra:member']?.[0]?.dataJson) {
+                    gpvRecord = json['hydra:member'][0];
+                    statusEl.textContent = '● AUTO SYNC';
+                    statusEl.style.color = 'var(--accent-green)';
+                } else {
+                    statusEl.textContent = '● NO OUTAGES';
+                    statusEl.style.color = 'var(--accent-green)';
                 }
+                lastSyncEl.textContent = `Оновлено: ${formatTimeHMS()}`;
+                renderGpvTimeline();
+            } catch (e) {
+                console.warn('GPV error:', e);
+                statusEl.textContent = '● ПОМИЛКА';
+                statusEl.style.color = 'var(--accent-red)';
             }
-
-            const cached = JSON.parse(localStorage.getItem('cached_gpv_record') || 'null');
-            if (cached?.record) {
-                gpvRecord = cached.record;
-                gpvEmptySchedule = Boolean(cached.emptySchedule);
-            }
-            statusEl.textContent = '● CACHE / FALLBACK';
-            statusEl.style.color = 'var(--accent-yellow)';
-            lastSyncEl.textContent = `Останнє оновлення: ${nowStr} (використано кеш або запасне джерело)`;
-            renderGpvTimeline();
         }
 
         function onQueueChange() {
-            selectedQueue = queueSelectEl?.value || FIXED_QUEUE;
+            selectedQueue = document.getElementById('queue-select').value;
             renderGpvTimeline();
         }
 
@@ -936,11 +778,10 @@
             fetchGpvSchedule();
         }
 
-        renderGpvTimeline();
         fetchGpvSchedule();
         setInterval(fetchGpvSchedule, CONFIG.oneMinuteMs);
 
-        // 5. Захист від зайвих дотиків на планшеті
+        // --- Блокування екрана ---
         const lockOverlay = document.getElementById('touch-lock-overlay');
         const unlockBtn = document.getElementById('unlock-touch-btn');
         let holdTimer = null;
@@ -961,12 +802,11 @@
         lockOverlay.addEventListener('pointerdown', (e) => {
             e.preventDefault();
             e.stopPropagation();
-        }, { passive: false });
+        });
 
         unlockBtn.addEventListener('pointerdown', (e) => {
             e.preventDefault();
             e.stopPropagation();
-
             const now = Date.now();
             if (now - lastTapTime < 350) {
                 disableTouchLock();
@@ -974,11 +814,8 @@
                 return;
             }
             lastTapTime = now;
-
             clearTimeout(holdTimer);
-            holdTimer = setTimeout(() => {
-                disableTouchLock();
-            }, 1200);
+            holdTimer = setTimeout(() => disableTouchLock(), 1200);
         });
 
         ['pointerup', 'pointercancel', 'pointerleave'].forEach(evt => {
@@ -987,15 +824,6 @@
                 holdTimer = null;
             });
         });
-
-        // 6. Легкий зсув для захисту екрана планшета від вигорання (щохвилини)
-        let step = 0;
-        setInterval(() => {
-            step = (step + 1) % 4;
-            const x = step % 2 === 0 ? 0 : 3;
-            const y = step < 2 ? 0 : 3;
-            document.getElementById('app-container').style.transform = `translate(${x}px, ${y}px)`;
-        }, CONFIG.oneMinuteMs);
 
         function toggleFullScreen() {
             if (!document.fullscreenElement) {
