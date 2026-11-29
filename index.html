@@ -128,7 +128,6 @@
             50% { transform: scale(1.15); opacity: 0.55; }
         }
 
-        /* Блок радіостанцій */
         .radio-box {
             display: flex;
             align-items: center;
@@ -524,7 +523,7 @@
                     <span><i class="dot" style="background: #ef4444;"></i> Відключення</span>
                     <span><i class="dot" style="background: transparent; border: 1.5px solid #fff;"></i> Зараз</span>
                 </div>
-                <div id="gpv-summary" class="gpv-summary">Відключень не заплановано</div>
+                <div id="gpv-summary" class="gpv-summary">Очікування...</div>
             </div>
 
             <div class="hours-grid" id="hours-grid"></div>
@@ -689,6 +688,11 @@
             let offSlots = 0;
             let maybeSlots = 0;
 
+            if (!timesObj) {
+                summaryEl.textContent = `Немає даних для черги ${selectedQueue}`;
+                summaryEl.style.color = '#fde047';
+            }
+
             for (let h = 0; h < 24; h++) {
                 const hh = pad2(h);
                 const firstKey = `${hh}:00`;
@@ -699,10 +703,12 @@
                 const firstInfo = classifySlotValue(timesObj ? timesObj[firstKey] : '0');
                 const secondInfo = classifySlotValue(timesObj ? timesObj[secondKey] : '0');
 
-                if (firstInfo.state === 'off') offSlots++;
-                if (firstInfo.state === 'maybe') maybeSlots++;
-                if (secondInfo.state === 'off') offSlots++;
-                if (secondInfo.state === 'maybe') maybeSlots++;
+                if (timesObj) {
+                    if (firstInfo.state === 'off') offSlots++;
+                    if (firstInfo.state === 'maybe') maybeSlots++;
+                    if (secondInfo.state === 'off') offSlots++;
+                    if (secondInfo.state === 'maybe') maybeSlots++;
+                }
 
                 const tile = document.createElement('div');
                 tile.className = 'hour-tile';
@@ -730,32 +736,36 @@
                 gridEl.appendChild(tile);
             }
 
-            if (offSlots === 0 && maybeSlots === 0) {
-                summaryEl.textContent = 'Відключень не заплановано';
-                summaryEl.style.color = '#86efac';
-            } else {
-                const parts = [];
-                if (offSlots > 0) parts.push(`відключень: ${(offSlots * 0.5).toFixed(1).replace('.0', '')} год`);
-                if (maybeSlots > 0) parts.push(`можливо: ${(maybeSlots * 0.5).toFixed(1).replace('.0', '')} год`);
-                summaryEl.textContent = parts.join(' · ');
-                summaryEl.style.color = '#fde047';
+            if (timesObj) {
+                if (offSlots === 0 && maybeSlots === 0) {
+                    summaryEl.textContent = 'Відключень не заплановано';
+                    summaryEl.style.color = '#86efac';
+                } else {
+                    const parts = [];
+                    if (offSlots > 0) parts.push(`відключень: ${(offSlots * 0.5).toFixed(1).replace('.0', '')} год`);
+                    if (maybeSlots > 0) parts.push(`можливо: ${(maybeSlots * 0.5).toFixed(1).replace('.0', '')} год`);
+                    summaryEl.textContent = parts.join(' · ');
+                    summaryEl.style.color = '#fde047';
+                }
             }
         }
 
-        async function fetchGpvSchedule() {
+        async function fetchGpvSchedule(queue = selectedQueue) {
             const statusEl = document.getElementById('gpv-sync-status');
             const lastSyncEl = document.getElementById('gpv-last-sync');
             try {
-                const res = await fetch(CONFIG.gpvApiUrl);
+                const url = `${CONFIG.gpvApiUrl}?group=${encodeURIComponent(queue)}`;
+                const res = await fetch(url);
                 const json = await res.json();
-                
+
                 if (json?.['hydra:member']?.[0]?.dataJson) {
                     gpvRecord = json['hydra:member'][0];
                     statusEl.textContent = '● AUTO SYNC';
                     statusEl.style.color = 'var(--accent-green)';
                 } else {
-                    statusEl.textContent = '● NO OUTAGES';
-                    statusEl.style.color = 'var(--accent-green)';
+                    gpvRecord = null;
+                    statusEl.textContent = '● NO DATA';
+                    statusEl.style.color = 'var(--accent-yellow)';
                 }
                 lastSyncEl.textContent = `Оновлено: ${formatTimeHMS()}`;
                 renderGpvTimeline();
@@ -768,18 +778,18 @@
 
         function onQueueChange() {
             selectedQueue = document.getElementById('queue-select').value;
-            renderGpvTimeline();
+            fetchGpvSchedule(selectedQueue);
         }
 
         function refreshAllDynamicData() {
             updateClock();
             fetchWeather();
             checkDistrictAlert();
-            fetchGpvSchedule();
+            fetchGpvSchedule(selectedQueue);
         }
 
-        fetchGpvSchedule();
-        setInterval(fetchGpvSchedule, CONFIG.oneMinuteMs);
+        fetchGpvSchedule(selectedQueue);
+        setInterval(() => fetchGpvSchedule(selectedQueue), CONFIG.oneMinuteMs);
 
         // --- Блокування екрана ---
         const lockOverlay = document.getElementById('touch-lock-overlay');
