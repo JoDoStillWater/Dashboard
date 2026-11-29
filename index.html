@@ -637,7 +637,7 @@
                 const res = await fetch(CONFIG.alertRawUrl);
                 const data = await res.json();
                 const isAlert = data['Тернопільський район'] ?? data['Тернопільська область'] ?? false;
-                
+
                 dot.classList.remove('active', 'unknown');
                 if (isAlert) {
                     dot.classList.add('active');
@@ -671,19 +671,41 @@
             return { state: 'on', label: 'Є світло' };
         }
 
+        function resolveQueueTimes(dataJson, queue) {
+            if (!dataJson || typeof dataJson !== 'object') {
+                return { timesObj: null, actualQueue: null, isFallback: false };
+            }
+
+            if (dataJson[queue]?.times) {
+                return { timesObj: dataJson[queue].times, actualQueue: queue, isFallback: false };
+            }
+
+            const availableKeys = Object.keys(dataJson);
+            if (availableKeys.length > 0 && dataJson[availableKeys[0]]?.times) {
+                const fallbackKey = availableKeys[0];
+                return {
+                    timesObj: dataJson[fallbackKey].times,
+                    actualQueue: fallbackKey,
+                    isFallback: true
+                };
+            }
+
+            return { timesObj: null, actualQueue: null, isFallback: false };
+        }
+
         function renderGpvTimeline() {
             const gridEl = document.getElementById('hours-grid');
             const dateLabel = document.getElementById('gpv-date-label');
             const summaryEl = document.getElementById('gpv-summary');
 
             gridEl.innerHTML = '';
-            
+
             if (gpvRecord?.dateGraph) {
                 const d = new Date(gpvRecord.dateGraph);
                 dateLabel.textContent = `Дата: ${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${d.getFullYear()}`;
             }
 
-            const timesObj = gpvRecord?.dataJson?.[selectedQueue]?.times || null;
+            const { timesObj, actualQueue, isFallback } = resolveQueueTimes(gpvRecord?.dataJson, selectedQueue);
             const currentSlot = getCurrentSlotIndex();
             let offSlots = 0;
             let maybeSlots = 0;
@@ -737,16 +759,17 @@
             }
 
             if (timesObj) {
-                if (offSlots === 0 && maybeSlots === 0) {
-                    summaryEl.textContent = 'Відключень не заплановано';
-                    summaryEl.style.color = '#86efac';
-                } else {
-                    const parts = [];
-                    if (offSlots > 0) parts.push(`відключень: ${(offSlots * 0.5).toFixed(1).replace('.0', '')} год`);
-                    if (maybeSlots > 0) parts.push(`можливо: ${(maybeSlots * 0.5).toFixed(1).replace('.0', '')} год`);
-                    summaryEl.textContent = parts.join(' · ');
-                    summaryEl.style.color = '#fde047';
-                }
+                const baseText = (offSlots === 0 && maybeSlots === 0)
+                    ? 'Відключень не заплановано'
+                    : [
+                        offSlots > 0 ? `відключень: ${(offSlots * 0.5).toFixed(1).replace('.0', '')} год` : '',
+                        maybeSlots > 0 ? `можливо: ${(maybeSlots * 0.5).toFixed(1).replace('.0', '')} год` : ''
+                    ].filter(Boolean).join(' · ');
+
+                summaryEl.textContent = isFallback
+                    ? `${baseText} (дані API за чергою ${actualQueue})`
+                    : baseText;
+                summaryEl.style.color = isFallback ? '#93c5fd' : ((offSlots === 0 && maybeSlots === 0) ? '#86efac' : '#fde047');
             }
         }
 
