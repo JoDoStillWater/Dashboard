@@ -73,14 +73,14 @@
         .header-card {
             grid-column: span 2;
             display: grid;
-            grid-template-columns: auto auto 1fr auto;
+            grid-template-columns: auto auto minmax(270px, 1.3fr) auto;
             align-items: center;
-            padding: 14px 20px;
-            gap: 18px;
+            padding: 12px 18px;
+            gap: 14px;
         }
 
         .time {
-            font-size: clamp(2rem, 3.5vw, 3rem);
+            font-size: clamp(1.9rem, 3.2vw, 2.8rem);
             font-weight: 700;
             letter-spacing: 1.5px;
             line-height: 1;
@@ -88,7 +88,7 @@
         }
 
         .date {
-            font-size: 0.88rem;
+            font-size: 0.85rem;
             color: var(--text-sub);
             margin-top: 4px;
             text-transform: capitalize;
@@ -97,8 +97,8 @@
         .district-alert-box {
             display: flex;
             align-items: center;
-            gap: 12px;
-            padding: 8px 14px;
+            gap: 10px;
+            padding: 8px 12px;
             border-radius: 12px;
             background: rgba(15, 23, 42, 0.65);
             border: 1px solid var(--card-border);
@@ -129,55 +129,131 @@
             50% { transform: scale(1.15); opacity: 0.55; }
         }
 
-        .radio-box {
+        /* Зручний тач-радіоплеєр для планшета */
+        .radio-panel {
             display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 8px 14px;
+            flex-direction: column;
+            gap: 8px;
+            padding: 8px 12px;
             border-radius: 12px;
-            background: rgba(15, 23, 42, 0.65);
+            background: rgba(15, 23, 42, 0.72);
             border: 1px solid var(--card-border);
         }
 
-        .radio-btn {
+        .radio-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .radio-play-btn {
             background: var(--accent-blue);
             color: #fff;
             border: none;
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
-            display: flex;
+            height: 38px;
+            padding: 0 14px;
+            border-radius: 10px;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 1rem;
+            gap: 6px;
+            font-size: 0.88rem;
+            font-weight: 700;
             cursor: pointer;
             flex-shrink: 0;
-            transition: transform 0.1s ease, background 0.2s ease;
+            touch-action: manipulation;
         }
 
-        .radio-btn:active {
-            transform: scale(0.92);
+        .radio-play-btn:active {
+            transform: scale(0.96);
         }
 
-        .radio-btn.playing {
+        .radio-play-btn.playing {
             background: var(--accent-red);
         }
 
-        .radio-select {
-            background: #1e293b;
-            color: var(--text-main);
-            border: 1px solid var(--card-border);
-            padding: 5px 8px;
-            border-radius: 8px;
-            font-size: 0.82rem;
-            outline: none;
-            max-width: 150px;
+        .radio-now-playing {
+            font-size: 0.78rem;
+            color: var(--text-sub);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-right: auto;
         }
 
-        .radio-vol {
-            width: 64px;
-            accent-color: var(--accent-blue);
+        .radio-now-playing.error {
+            color: #fca5a5;
+        }
+
+        .vol-controls {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .vol-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            border: 1px solid var(--card-border);
+            background: #1e293b;
+            color: var(--text-main);
+            font-size: 1.05rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .vol-btn:active {
+            background: #334155;
+            transform: scale(0.95);
+        }
+
+        .vol-label {
+            min-width: 38px;
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            color: #e2e8f0;
+        }
+
+        .radio-stations-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 6px;
+        }
+
+        .station-chip {
+            background: #1e293b;
+            color: #cbd5e1;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 7px 8px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            touch-action: manipulation;
+            transition: all 0.15s ease;
+        }
+
+        .station-chip:active {
+            transform: scale(0.96);
+        }
+
+        .station-chip.active {
+            background: rgba(59, 130, 246, 0.25);
+            border-color: #60a5fa;
+            color: #ffffff;
         }
 
         .weather-info {
@@ -187,7 +263,7 @@
         }
 
         .weather-temp {
-            font-size: 1.8rem;
+            font-size: 1.75rem;
             font-weight: 700;
             line-height: 1.1;
             font-variant-numeric: tabular-nums;
@@ -234,12 +310,12 @@
             background: #1e293b;
             color: var(--text-main);
             border: 1px solid var(--card-border);
-            padding: 6px 12px;
+            padding: 7px 12px;
             border-radius: 8px;
             font-size: 0.86rem;
             outline: none;
             cursor: pointer;
-            transition: background 0.15s ease, border-color 0.15s ease;
+            touch-action: manipulation;
         }
 
         .mini-btn:hover {
@@ -396,11 +472,12 @@
             background: rgba(15, 23, 42, 0.92);
             border: 1px solid var(--card-border);
             color: var(--text-main);
-            padding: 8px 12px;
-            border-radius: 8px;
+            padding: 9px 13px;
+            border-radius: 9px;
             cursor: pointer;
-            font-size: 0.8rem;
+            font-size: 0.82rem;
             backdrop-filter: blur(8px);
+            touch-action: manipulation;
         }
 
         #touch-lock-overlay {
@@ -428,7 +505,7 @@
             cursor: pointer;
         }
 
-        @media (max-width: 900px) {
+        @media (max-width: 1050px) {
             body {
                 overflow: auto;
                 padding-bottom: 70px;
@@ -441,6 +518,9 @@
             .header-card {
                 grid-template-columns: 1fr 1fr;
                 grid-column: span 1;
+            }
+            .radio-panel {
+                grid-column: span 2;
             }
             .hours-grid { min-height: 460px; }
         }
@@ -475,19 +555,24 @@
                 </div>
             </div>
 
-            <!-- Онлайн-радіо -->
-            <div class="radio-box">
-                <button class="radio-btn" id="radio-toggle-btn" onclick="toggleRadio()">▶</button>
-                <div style="display: flex; flex-direction: column; gap: 2px;">
-                    <select id="radio-station-select" class="radio-select" onchange="changeRadioStation()">
-                        <option value="https://online.hitfm.ua/Bayraktar_HD">Байрактар</option>
-                        <option value="https://online.hitfm.ua/HitFM_HD">HitFM</option>
-                        <option value="https://online.kissfm.ua/KissFM_HD">KissFM</option>
-                        <option value="https://online.radioroks.ua/RadioROKS_HD">Radio ROKS</option>
-                        <option value="https://stream.nrcu.gov.ua/ur2-mp3-m">Радіо Промінь</option>
-                    </select>
-                    <input type="range" id="radio-volume" class="radio-vol" min="0" max="1" step="0.05" value="0.7" oninput="setRadioVolume(this.value)">
+            <!-- Зручний тач-радіоплеєр -->
+            <div class="radio-panel">
+                <div class="radio-top-row">
+                    <button class="radio-play-btn" id="radio-toggle-btn" type="button" onclick="toggleRadio()">
+                        <span id="radio-play-icon">▶</span>
+                        <span id="radio-play-label">Грати</span>
+                    </button>
+
+                    <div class="radio-now-playing" id="radio-status-text">HitFM · Готове</div>
+
+                    <div class="vol-controls">
+                        <button class="vol-btn" type="button" onclick="stepVolume(-0.1)" aria-label="Зменшити гучність">−</button>
+                        <span class="vol-label" id="radio-vol-label">70%</span>
+                        <button class="vol-btn" type="button" onclick="stepVolume(0.1)" aria-label="Збільшити гучність">+</button>
+                    </div>
                 </div>
+
+                <div class="radio-stations-grid" id="radio-stations-grid"></div>
             </div>
 
             <!-- Блок погоди -->
@@ -580,39 +665,127 @@
         updateClock();
         setInterval(updateClock, 1000);
 
-        // --- Радіоплеєр ---
+        // --- Радіоплеєр (без Байрактар і Промінь, зручний тач-інтерфейс) ---
+        const RADIO_STATIONS = [
+            { name: 'HitFM', url: 'https://online.hitfm.ua/HitFM_HD' },
+            { name: 'KissFM', url: 'https://online.kissfm.ua/KissFM_HD' },
+            { name: 'Radio ROKS', url: 'https://online.radioroks.ua/RadioROKS_HD' },
+            { name: 'Radio Relax', url: 'https://online.radiorelax.ua/RadioRelax_HD' },
+            { name: 'Radio NV', url: 'https://online-radio.nv.ua/nv_ua' },
+            { name: 'Мелодія FM', url: 'https://online.melodiafm.ua/MelodiaFM_HD' }
+        ];
+
         const audioEl = document.getElementById('radio-audio');
         const radioBtn = document.getElementById('radio-toggle-btn');
-        const radioSelect = document.getElementById('radio-station-select');
+        const radioPlayIcon = document.getElementById('radio-play-icon');
+        const radioPlayLabel = document.getElementById('radio-play-label');
+        const radioStatusText = document.getElementById('radio-status-text');
+        const radioVolLabel = document.getElementById('radio-vol-label');
+        const stationsGridEl = document.getElementById('radio-stations-grid');
+
+        let currentStationIdx = 0;
         let isRadioPlaying = false;
+        let radioVolume = 0.7;
+        audioEl.volume = radioVolume;
+
+        function setRadioStatus(msg, isError = false) {
+            radioStatusText.textContent = msg;
+            radioStatusText.classList.toggle('error', isError);
+        }
+
+        function updatePlayerUi() {
+            const station = RADIO_STATIONS[currentStationIdx];
+            if (isRadioPlaying) {
+                radioPlayIcon.textContent = '⏹';
+                radioPlayLabel.textContent = 'Стоп';
+                radioBtn.classList.add('playing');
+                setRadioStatus(`${station.name} · В ефірі`);
+            } else {
+                radioPlayIcon.textContent = '▶';
+                radioPlayLabel.textContent = 'Грати';
+                radioBtn.classList.remove('playing');
+                if (!radioStatusText.classList.contains('error')) {
+                    setRadioStatus(`${station.name} · Готове`);
+                }
+            }
+
+            Array.from(stationsGridEl.children).forEach((btn, idx) => {
+                btn.classList.toggle('active', idx === currentStationIdx);
+            });
+        }
+
+        function renderStationButtons() {
+            stationsGridEl.innerHTML = '';
+            RADIO_STATIONS.forEach((st, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'station-chip' + (idx === currentStationIdx ? ' active' : '');
+                btn.textContent = st.name;
+                btn.onclick = () => selectStation(idx);
+                stationsGridEl.appendChild(btn);
+            });
+        }
+
+        async function startCurrentStation() {
+            const station = RADIO_STATIONS[currentStationIdx];
+            radioStatusText.classList.remove('error');
+            setRadioStatus(`${station.name} · Підключення...`);
+            audioEl.pause();
+            audioEl.src = station.url;
+            audioEl.load();
+            try {
+                await audioEl.play();
+                isRadioPlaying = true;
+                updatePlayerUi();
+            } catch (err) {
+                isRadioPlaying = false;
+                updatePlayerUi();
+                setRadioStatus(`${station.name} · Помилка потоку`, true);
+                console.warn('Radio play error:', err);
+            }
+        }
+
+        function stopRadio() {
+            audioEl.pause();
+            audioEl.src = '';
+            isRadioPlaying = false;
+            radioStatusText.classList.remove('error');
+            updatePlayerUi();
+        }
 
         function toggleRadio() {
             if (isRadioPlaying) {
-                audioEl.pause();
-                audioEl.src = '';
-                isRadioPlaying = false;
-                radioBtn.textContent = '▶';
-                radioBtn.classList.remove('playing');
+                stopRadio();
             } else {
-                audioEl.src = radioSelect.value;
-                audioEl.play().then(() => {
-                    isRadioPlaying = true;
-                    radioBtn.textContent = '⏹';
-                    radioBtn.classList.add('playing');
-                }).catch(err => console.warn('Radio play error:', err));
+                startCurrentStation();
             }
         }
 
-        function changeRadioStation() {
+        function selectStation(idx) {
+            currentStationIdx = idx;
+            radioStatusText.classList.remove('error');
+            updatePlayerUi();
             if (isRadioPlaying) {
-                audioEl.src = radioSelect.value;
-                audioEl.play();
+                startCurrentStation();
             }
         }
 
-        function setRadioVolume(val) {
-            audioEl.volume = parseFloat(val);
+        function stepVolume(delta) {
+            radioVolume = Math.min(1, Math.max(0, Math.round((radioVolume + delta) * 100) / 100));
+            audioEl.volume = radioVolume;
+            radioVolLabel.textContent = `${Math.round(radioVolume * 100)}%`;
         }
+
+        audioEl.addEventListener('error', () => {
+            if (audioEl.src) {
+                isRadioPlaying = false;
+                updatePlayerUi();
+                setRadioStatus(`${RADIO_STATIONS[currentStationIdx].name} · Недоступно`, true);
+            }
+        });
+
+        renderStationButtons();
+        updatePlayerUi();
 
         // --- Погода ---
         function getWeatherIcon(code) {
